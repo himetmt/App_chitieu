@@ -224,8 +224,8 @@ function sheet(){V=null;const k=D.type,m=D.mode,canSplit=!m&&k==="out"&&!D.id&&!
 const dd=m==="repay"?S.d.find(x=>x.id===D.did):null,wp=m==="wpay"?S.w.find(x=>x.id===D.wid):null;
 const fl=m==="repay"?(k==="lend"?"in":"out"):k==="borrow"?"in":k==="lend"?"out":k;
 const disp=D.amt?D.amt.replace(/\d+/g,n=>new Intl.NumberFormat("vi-VN").format(+n)).replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−"):"0";
-const opts=id=>S.w.filter(w=>!m||!w.cr||w.id===id).map(w=>`<option value="${w.id}"${w.id===id?" selected":""}>${esc(w.name)}</option>`).join("");
-const outT=m==="debt"?k==="lend":m==="repay"?k==="borrow":m==="wpay"||k==="out"||k==="tf",wc=(id,lb,v)=>`<label class="chip">${ico("wallet",18)}<span class="t">${esc(wn(v))}${id==="w"&&outT&&S.w.some(x=>x.id===v&&!x.cr)?`<small>${short(avail(S.w.find(x=>x.id===v)))}</small>`:""}</span>${ico("chev",12)}<select id="${id}" aria-label="${lb}">${opts(v)}</select></label>`;
+const opts=(id,bl)=>S.w.filter(w=>!m||!w.cr||w.id===id).map(w=>`<option value="${w.id}" data-n="${esc(w.name)}"${w.id===id?" selected":""}>${esc(w.name)}${bl&&!w.cr?" · "+money(avail(w)):""}</option>`).join("");
+const outT=m==="debt"?k==="lend":m==="repay"?k==="borrow":m==="wpay"||k==="out"||k==="tf",wc=(id,lb,v)=>`<label class="chip">${ico("wallet",18)}<span class="t">${esc(wn(v))}</span>${ico("chev",12)}<select id="${id}" aria-label="${lb}">${opts(v,id==="w"&&outT)}</select></label>`;
 const dc=`<label class="chip">${ico("cal",18)}<span class="t">${dl(D.date)}</span><input id="date" type="date" value="${D.date}" max="2100-12-31" aria-label="Ngày"></label>`;
 const keys=[["7"],["8"],["9"],["/","÷"],["4"],["5"],["6"],["*","×"],["1"],["2"],["3"],["-","−"],["⌫","⌫","fn"],["0"],["=","=","op"],["+","+"]];
 const tabs=m==="debt"?[["lend","Cho vay"],["borrow","Đi vay"]]:[["out","Chi tiêu"],["in","Thu nhập"],["tf","Chuyển ví"]];
@@ -441,7 +441,7 @@ else if(t.id==="winit"&&D){fmtI(t);D.init=bparse(t.value)||0;t.parentNode.datase
 else if(t.id==="wname"&&D&&t.parentNode.classList.contains("ai"))t.parentNode.dataset.v=t.value||" "
 else if(t.id==="bamt"&&D){bnum();const q=$("#bprev");if(q)q.textContent=D.lim?money(D.lim)+" mỗi tháng":bHint}});
 document.addEventListener("change",e=>{const t=e.target,c=t.closest&&t.closest(".chip");
-if(c)c.querySelector(".t").textContent=t.tagName==="SELECT"?t.selectedOptions[0].text:dl(t.value);
+if(c)c.querySelector(".t").textContent=t.tagName==="SELECT"?(t.selectedOptions[0].dataset.n||t.selectedOptions[0].text):dl(t.value);
 if(t.id==="w"&&D){sync();if(!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet();return}
 if(t.id==="spsel"){S.sp=t.value;render()}
 else if(t.id==="bkfile"){const f=t.files[0];t.value="";if(f)readBackup(f)}});
