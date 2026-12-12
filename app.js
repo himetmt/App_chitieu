@@ -206,6 +206,17 @@ $("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="�
 +(R.length?`<div class="vh2">Lịch các kỳ</div><div class="card">${R.map(r=>`<div class="vr"><div class="l">Kỳ ${fmd(cBeg(w,r.st))} – ${fmd(cEnd(r.st))}<small>${r.st<=TODAY?"Đã chốt":"Chốt "+fmd(r.st)} · hạn ${fmd(r.due)}${r.paid?" · đã trả "+money(r.paid):""}</small></div><b>${money(r.rem)}</b></div>`).join("")}</div>`:"")
 +(L.length?`<div class="vh2">Giao dịch</div><div class="card">${L.map(t=>`<div class="grp">${rowI(t)}</div>`).join("")}</div>`:"")
 +(b<0?`<button class="save stk" id="wpay" data-wpay="${id}">Thanh toán</button>`:`<p class="hint">Không còn dư nợ</p>`)}
+/* ===== BẢNG CHỌN VÍ ===== */
+function closePick(){const p=$("#pk");if(p)p.classList.remove("open")}
+function openPick(id){const sel=$("#"+id);if(!sel)return;let p=$("#pk");
+if(!p){p=document.createElement("div");p.id="pk";document.body.appendChild(p);
+p.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===p)return closePick();if(!b||!b.dataset.pv)return;
+const s=$("#"+p.dataset.for);if(s&&D){s.value=b.dataset.pv;sync();if(p.dataset.for==="w"&&!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet()}closePick()})}
+const bl=sel.dataset.bl==="1",cur=sel.value,lb=sel.dataset.lb;
+const rows=[...sel.options].map(o=>{const w=S.w.find(x=>x.id===o.value),av=bl&&w&&!w.cr?avail(w):null;
+return `<button class="pr${o.value===cur?" on":""}${av===0?" z":""}" data-pv="${o.value}"><span class="pi">${ico("wallet",20)}</span><span class="pn">${esc(o.textContent)}</span>${av!==null?`<b>${money(av)}</b>`:""}</button>`}).join("");
+p.dataset.for=id;p.innerHTML=`<div class="pks"><div class="pkt">${lb==="Ví"?"Chọn ví":lb}</div>${rows}</div>`;p.classList.add("open");
+const on=p.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})}
 /* ===== KHÔNG CHI QUÁ SỐ DƯ (không áp dụng ví trả sau) ===== */
 const addE=(o,w,v)=>{if(w)o[w]=(o[w]||0)+v};
 const txE=(o,t,k)=>{if(t.type==="in")addE(o,t.w,k*t.amount);else if(t.type==="out")addE(o,t.w,-k*t.amount);else if(t.type==="tf"){addE(o,t.w,-k*t.amount);addE(o,t.w2,k*t.amount)}};
@@ -224,8 +235,8 @@ function sheet(){V=null;const k=D.type,m=D.mode,canSplit=!m&&k==="out"&&!D.id&&!
 const dd=m==="repay"?S.d.find(x=>x.id===D.did):null,wp=m==="wpay"?S.w.find(x=>x.id===D.wid):null;
 const fl=m==="repay"?(k==="lend"?"in":"out"):k==="borrow"?"in":k==="lend"?"out":k;
 const disp=D.amt?D.amt.replace(/\d+/g,n=>new Intl.NumberFormat("vi-VN").format(+n)).replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−"):"0";
-const opts=(id,bl)=>S.w.filter(w=>!m||!w.cr||w.id===id).map(w=>`<option value="${w.id}" data-n="${esc(w.name)}"${w.id===id?" selected":""}>${esc(w.name)}${bl&&!w.cr?" · "+money(avail(w)):""}</option>`).join("");
-const outT=m==="debt"?k==="lend":m==="repay"?k==="borrow":m==="wpay"||k==="out"||k==="tf",wc=(id,lb,v)=>`<label class="chip">${ico("wallet",18)}<span class="t">${esc(wn(v))}</span>${ico("chev",12)}<select id="${id}" aria-label="${lb}">${opts(v,id==="w"&&outT)}</select></label>`;
+const opts=id=>S.w.filter(w=>!m||!w.cr||w.id===id).map(w=>`<option value="${w.id}"${w.id===id?" selected":""}>${esc(w.name)}</option>`).join("");
+const outT=m==="debt"?k==="lend":m==="repay"?k==="borrow":m==="wpay"||k==="out"||k==="tf",wc=(id,lb,v)=>`<button class="chip" data-pk="${id}" aria-label="${lb}">${ico("wallet",18)}<span class="t">${esc(wn(v))}</span>${ico("chev",12)}</button><select id="${id}" hidden data-bl="${id==="w"&&outT?1:0}" data-lb="${lb}">${opts(v)}</select>`;
 const dc=`<label class="chip">${ico("cal",18)}<span class="t">${dl(D.date)}</span><input id="date" type="date" value="${D.date}" max="2100-12-31" aria-label="Ngày"></label>`;
 const keys=[["7"],["8"],["9"],["/","÷"],["4"],["5"],["6"],["*","×"],["1"],["2"],["3"],["-","−"],["⌫","⌫","fn"],["0"],["=","=","op"],["+","+"]];
 const tabs=m==="debt"?[["lend","Cho vay"],["borrow","Đi vay"]]:[["out","Chi tiêu"],["in","Thu nhập"],["tf","Chuyển ví"]];
@@ -267,6 +278,7 @@ const close=()=>{V=null;$("#ov").classList.remove("open")};
 const back=()=>{if(D&&D.vb)showV(D.vb)};
 document.addEventListener("click",e=>{
 const b=e.target.closest("button");if(e.target===$("#ov"))return close();if(!b)return;
+if(b.dataset.pk)return openPick(b.dataset.pk);
 if(b.dataset.sp){S.sp=b.dataset.sp;render()}
 else if(b.dataset.sn){S.sa=shiftA(S.sa,S.sp,+b.dataset.sn);render()}
 else if(b.dataset.st){S.st=b.dataset.st;render()}
