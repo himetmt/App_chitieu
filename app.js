@@ -20,6 +20,7 @@ tag:'<path d="M6 8h18l18 18-16 16L8 24z" fill="#BFE0F5"/><circle cx="16" cy="16"
 coin:'<circle cx="24" cy="24" r="17" fill="#F9DE8F"/><circle cx="24" cy="24" r="11"/><path d="M24 17v14M27 20c-1-2-6-2-6 1s6 2 6 5-5 3-6 1"/>',
 bolt:'<path d="M27 5L10 27h12l-3 16 19-24H26z" fill="#F9DE8F"/>',
 plane:'<path d="M5 26l36-16-8 28-9-9-7 5v-9z" fill="#BFE0F5"/>',
+scale:'<path d="M24 8v30M14 40h20M10 14h28"/><path d="M10 14l-6 14h12z" fill="#BFE0F5"/><path d="M38 14l-6 14h12z" fill="#F9DE8F"/>',
 heart:'<path d="M24 41C8 29 6 18 12 12c5-4 10-2 12 3 2-5 7-7 12-3 6 6 4 17-12 29z" fill="#F2788F"/>',
 wallet:'<path d="M8 14c0-3 2-5 5-5h24v7"/><rect x="6" y="14" width="36" height="26" rx="5" fill="#BFE0F5"/><rect x="28" y="23" width="14" height="9" rx="3" fill="#F9DE8F"/><circle cx="34" cy="27.5" r="1.4"/>',
 chart:'<rect x="8" y="26" width="8" height="14" rx="2" fill="#BFE0F5"/><rect x="20" y="14" width="8" height="26" rx="2" fill="#F9DE8F"/><rect x="32" y="8" width="8" height="32" rx="2" fill="#F2788F"/>',
@@ -44,7 +45,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const TODAY=iso(new Date());
 const money=n=>new Intl.NumberFormat("vi-VN").format(n)+" ₫";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SC={_lend:["_lend","up","Cho vay"],_borrow:["_borrow","down","Đi vay"],_collect:["_collect","coin","Thu nợ"],_repay:["_repay","bill","Trả nợ"]};
+const SC={_lend:["_lend","up","Cho vay"],_borrow:["_borrow","down","Đi vay"],_collect:["_collect","coin","Thu nợ"],_repay:["_repay","bill","Trả nợ"],_adj:["_adj","scale","Cân bằng ví"]};
 const cat=(t,k)=>SC[k]||S.c[t].find(c=>c[0]===k)||S.c[t][S.c[t].length-1];
 const defCats=()=>JSON.parse(JSON.stringify(DEF));
 let S={c:defCats(),d:[],b:{},tx:[],w:[{id:"w1",name:"Tiền mặt",init:0},{id:"w2",name:"Ngân hàng",init:0}],ym:TODAY.slice(0,7),v:"home",sp:"m",sa:TODAY,st:"out",ss:"cat"},D=null,E=null;
@@ -226,9 +227,9 @@ ${m==="repay"&&dd?hist(dd):wp?wHist(wp):""}`;
 const cs=$(".cats");if(cs){cs.scrollLeft=D.cs||0;if(D.fx){const o=cs.querySelector(".on");o&&o.scrollIntoView({inline:"center",block:"nearest"});D.fx=0}}}
 function cm(){const k=D.type;$("#sh").innerHTML=`<b>${k==="in"?"Danh mục thu":"Danh mục chi"}</b><div class="cats full" style="margin:12px 0">${S.c[k].map(c=>`<button data-ced="${c[0]}"><span class="ci">${ico(c[1])}</span>${esc(c[2])}</button>`).join("")}<button data-ced="new"><span class="ci">${ico("plus")}</span>Thêm</button></div><button class="save" id="cdone">Xong</button>`}
 function ce(){const used=E.id&&S.tx.some(t=>t.type===E.type&&t.cat===E.id);
-$("#sh").innerHTML=`<b>${E.id?"Sửa danh mục":"Thêm danh mục"}</b><div class="fld" style="margin-top:12px"><input id="cname" placeholder="Tên danh mục" maxlength="20" value="${esc(E.name)}"></div><div class="icons">${Object.keys(IC).filter(k=>!["plus","edit","trash","swap","chart","cal","check","x","chev","bill","up","down","people"].includes(k)).map(k=>`<button data-i="${k}" class="${E.ic===k?"on":""}">${ico(k,28)}</button>`).join("")}</div><button class="save" id="csave">Lưu danh mục</button><button class="del" id="cback">Quay lại</button>${E.id&&!used&&S.c[E.type].length>1?`<button class="del" id="cdel">Xóa danh mục</button>`:""}${used?`<p class="hint">Danh mục đã có giao dịch nên không thể xóa.</p>`:""}`}
+$("#sh").innerHTML=`<b>${E.id?"Sửa danh mục":"Thêm danh mục"}</b><div class="fld" style="margin-top:12px"><input id="cname" placeholder="Tên danh mục" maxlength="20" value="${esc(E.name)}"></div><div class="icons">${Object.keys(IC).filter(k=>!["plus","edit","trash","swap","chart","cal","check","x","chev","bill","up","down","people","scale"].includes(k)).map(k=>`<button data-i="${k}" class="${E.ic===k?"on":""}">${ico(k,28)}</button>`).join("")}</div><button class="save" id="csave">Lưu danh mục</button><button class="del" id="cback">Quay lại</button>${E.id&&!used&&S.c[E.type].length>1?`<button class="del" id="cdel">Xóa danh mục</button>`:""}${used?`<p class="hint">Danh mục đã có giao dịch nên không thể xóa.</p>`:""}`}
 function wsheet(){V=null;const used=D.id&&(S.tx.some(t=>t.w===D.id||t.w2===D.id)||S.d.some(d=>d.w===D.id||d.pays.some(p=>p.w===D.id))),cr=!!D.cr;
-$("#sh").innerHTML=`<b>${D.id?"Sửa ví":"Thêm ví"}</b><div class="fld wrow" style="margin-top:12px"><input id="wname" placeholder="Tên ví" maxlength="24" value="${esc(D.name)}"><button class="chip${cr?" on":""}" data-wcr="1">${ico("wallet",18)}Ví trả sau</button></div>${cr?`<div class="fld"><label class="wl2">Kỳ bắt đầu từ ngày<input id="wcs" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cs||""}"></label><label class="wl2">Hạn trả vào ngày<input id="wcd" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cd||""}"></label></div><div class="spl" id="wprev">${esc(cycPrev(D.cs,D.cd))}</div>`:`<div class="fld"><input id="winit" inputmode="numeric" placeholder="Số dư ban đầu (₫)" value="${D.init||""}"></div>`}<button class="save" id="savew">Lưu ví</button>${D.vb?`<button class="del" id="cancel" style="color:var(--mute)">Quay lại</button>`:""}${D.id&&!used&&S.w.length>1?`<button class="del" id="delw">Xóa ví</button>`:""}${used?`<p class="hint">Ví đã có giao dịch nên không thể xóa.</p>`:""}`}
+$("#sh").innerHTML=`<b>${D.id?"Sửa ví":"Thêm ví"}</b><div class="fld wrow" style="margin-top:12px"><input id="wname" placeholder="Tên ví" maxlength="24" value="${esc(D.name)}"><button class="chip${cr?" on":""}" data-wcr="1">${ico("wallet",18)}Ví trả sau</button></div>${cr?`<div class="fld"><label class="wl2">Kỳ bắt đầu từ ngày<input id="wcs" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cs||""}"></label><label class="wl2">Hạn trả vào ngày<input id="wcd" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cd||""}"></label></div><div class="spl" id="wprev">${esc(cycPrev(D.cs,D.cd))}</div>`:`<div class="fld"><input id="winit" inputmode="numeric" placeholder="Số dư ban đầu (₫)" value="${D.init||""}"></div>`}<button class="save" id="savew">Lưu ví</button>${D.id&&!D.cr?`<button class="del" id="balw" style="color:var(--acc)">Cân bằng ví</button>`:""}${D.vb?`<button class="del" id="cancel" style="color:var(--mute)">Quay lại</button>`:""}${D.id&&!used&&S.w.length>1?`<button class="del" id="delw">Xóa ví</button>`:""}${used?`<p class="hint">Ví đã có giao dịch nên không thể xóa.</p>`:""}`}
 const wsync=()=>{const g=id=>{const e=$("#"+id);return e?e.value:null},n=g("wname"),i=g("winit"),a=g("wcs"),b=g("wcd");if(n!==null)D.name=n;if(i!==null)D.init=parseInt(i.replace(/[^\d-]/g,""))||0;if(a!==null)D.cs=parseInt(a)||"";if(b!==null)D.cd=parseInt(b)||""};
 const sync=()=>{const cc=$(".cats");if(cc)D.cs=cc.scrollLeft;const nt=$("#note");if(nt)D.note=nt.value;const pp=$("#ppl");if(pp)D.ppl=pp.value;D.date=$("#date").value||TODAY;D.w=$("#w").value;const x=$("#w2");if(x)D.w2=x.value;const is=$("#ins");if(is)D.ins=+is.value};
 const shake=()=>$("#sh").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],200);
@@ -295,6 +296,11 @@ else if(b.dataset.bud){D={cat:b.dataset.bud,lim:S.b[b.dataset.bud]||0,edit:1};bs
 else if(b.dataset.bcat){bnum();D.cat=b.dataset.bcat;bsheet()}
 else if(b.id==="saveb"){bnum();if(!D.cat||!(D.lim>0))return shake();S.b[D.cat]=D.lim;save();close();render()}
 else if(b.id==="delb"){const sn=snap();delete S.b[D.cat];save();close();render();toast("Đã xóa ngân sách",()=>restore(sn))}
+else if(b.id==="balw"){wsync();D.breal=null;D.bnote="";balSheet()}
+else if(b.id==="balback"){wsheet()}
+else if(b.id==="savebal"){const i=$("#breal"),nt=$("#bnote");D.breal=bparse(i?i.value:"");D.bnote=nt?nt.value:"";if(D.breal==null)return shake();const w=S.w.find(x=>x.id===D.id);if(!w)return;const d=D.breal-bal(w);
+if(d===0){close();toast("Ví đã khớp, không cần cân bằng");return}
+const sn=snap();S.tx.push({id:Date.now(),type:d>0?"in":"out",amount:Math.abs(d),cat:"_adj",note:D.bnote.trim(),date:TODAY,w:w.id});save();close();render();toast("Đã cân bằng ví",()=>restore(sn))}
 else if(b.dataset.undo){const f=UF;hideToast();if(f)f()}
 else if(b.dataset.bk==="exp")exportData();
 else if(b.id==="impok")applyImport()
@@ -376,6 +382,10 @@ const bHint="Nhập số tiền tối đa bạn muốn chi cho danh mục này m
 function bsheet(){V=null;const ed=!!D.edit,av=S.c.out.filter(c=>ed?c[0]===D.cat:!(S.b[c[0]]>0));
 $("#sh").innerHTML=`<b>${ed?"Sửa ngân sách":"Thêm ngân sách"}</b>`+(av.length?`<div class="cats full" style="margin:12px 0">${av.map(c=>`<button data-bcat="${c[0]}" class="${D.cat===c[0]?"on":""}"><span class="ci">${ico(c[1],24)}</span>${esc(c[2])}</button>`).join("")}</div><div class="fld"><input id="bamt" inputmode="numeric" placeholder="Hạn mức mỗi tháng (₫)" value="${D.lim||""}"></div><div class="spl" id="bprev">${D.lim?money(D.lim)+" mỗi tháng":bHint}</div><button class="save" id="saveb">Lưu ngân sách</button>`+(ed?`<button class="del" id="delb">Xóa ngân sách</button>`:""):`<p class="hint">Tất cả danh mục chi đều đã có ngân sách.</p>`)}
 const bnum=()=>{const i=$("#bamt");if(i)D.lim=parseInt(i.value.replace(/\D/g,""))||0};
+const bparse=v=>{const n=String(v).replace(/[^\d-]/g,"");return n===""||n==="-"?null:parseInt(n)};
+const bdiffTxt=()=>{const w=S.w.find(x=>x.id===D.id);if(!w||D.breal==null)return"Nhập số dư thực tế đang có trong ví.";const d=D.breal-bal(w);return d===0?"Ví đã khớp, không cần cân bằng.":(d>0?"Lệch +":"Lệch −")+money(Math.abs(d))+" · sẽ thêm khoản "+(d>0?"thu":"chi")+" điều chỉnh "+money(Math.abs(d))};
+function balSheet(){V=null;const w=S.w.find(x=>x.id===D.id);if(!w)return;
+$("#sh").innerHTML=`<b>Cân bằng ví · ${esc(w.name)}</b><p class="spl" style="margin:10px 0 12px;font-size:14px">Số dư trong app: <b>${money2(bal(w))}</b></p><div class="fld"><input id="breal" inputmode="numeric" placeholder="Số dư thực tế (₫)" value="${D.breal==null?"":D.breal}"></div><div class="spl" id="bdiff">${bdiffTxt()}</div><div class="fld"><input id="bnote" placeholder="Ghi chú, nếu nhớ lý do lệch" maxlength="80" value="${esc(D.bnote||"")}"></div><button class="save" id="savebal">Cân bằng</button><button class="del" id="balback" style="color:var(--mute)">Quay lại</button>`}
 function detail(key){V=null;D=null;const k=key[0],id=key.slice(2),ty=S.st==="in"?"in":"out",r=rng(S.sa,S.sp);
 const L=stE().filter(t=>t.type===ty&&inR(t,r)&&(k==="c"?t.cat===id:k==="w"?t.w===id:t.date.startsWith(id))).sort(cmp),sum=sumOf(L),all=sumT(ty,r);
 const ti=k==="c"?cat(ty,id)[2]:k==="w"?wn(id):id.length>7?dayLabel(id):"Tháng "+Number(id.slice(5))+"/"+id.slice(0,4);
@@ -403,6 +413,7 @@ document.addEventListener("input",e=>{const t=e.target;
 if(t.id==="note"&&D&&!D.mode&&D.type!=="tf"&&!D.manual){const g=suggest(t.value,D.type);if(g&&g!==D.cat)pickCat(g)}
 else if((t.id==="wcs"||t.id==="wcd")&&D){const p=$("#wprev");if(p)p.textContent=cycPrev($("#wcs").value,$("#wcd").value)}
 else if(t.id==="ppl"&&D){D.ppl=t.value;const x=$("#spl");if(x)x.textContent=splTxt()}
+else if(t.id==="breal"&&D){D.breal=bparse(t.value);const q=$("#bdiff");if(q)q.textContent=bdiffTxt()}
 else if(t.id==="bamt"&&D){bnum();const q=$("#bprev");if(q)q.textContent=D.lim?money(D.lim)+" mỗi tháng":bHint}});
 document.addEventListener("change",e=>{const t=e.target,c=t.closest&&t.closest(".chip");
 if(c)c.querySelector(".t").textContent=t.tagName==="SELECT"?t.selectedOptions[0].text:dl(t.value);
