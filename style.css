@@ -232,7 +232,14 @@ nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,
 .po:active{opacity:.6}
 .wl2{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
 
-.hero .row .cashv{display:inline-flex;align-items:center;gap:4px}
+
 .fld.wrow{align-items:center}
 .fld.wrow input{flex:1 1 0;min-width:0}
 .fld.wrow .chip{flex:none;white-space:nowrap}
+.hero .row{align-items:flex-start}
+.hero .row>div{align-items:center;line-height:18px;min-height:18px}
+.hero .row .rcol{flex-direction:column;align-items:flex-end;gap:4px}
+.hero .row .rcol>div{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;opacity:1}
+.hero .row .rcol .hsub{gap:4px;font-size:14px;font-weight:700;line-height:18px}
+.hero .row .cashv,.hero .row .hsub{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.hero .row .rcol .hsub{display:flex}

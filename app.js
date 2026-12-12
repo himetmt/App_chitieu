@@ -118,7 +118,7 @@ const nav=`<div class="mon"><button data-m="-1" aria-label="Tháng trước">‹
 const SM=stE().filter(t=>t.date.startsWith(S.ym)),inc=sumOf(SM,"in"),exp=sumOf(SM,"out"),expW=sumOf(SM.filter(t=>!isCr(t.w)),"out");
 const LD=L.concat(devs()).sort(cmp);
 if(S.v==="home"){
-h+=`<div class="hero"><small>Số dư</small><div class="big">${money2(realTot())}</div><div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div><span>Đã chi</span><b class="cashv" title="Đã chi từ ví (không gồm trả sau)">${CASH}${money(expW)}</b></div></div>${crM()}</div>`+nav;
+h+=`<div class="hero"><small>Số dư</small><div class="big">${money2(realTot())}</div><div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div class="rcol"><div class="rl"><span>Đã chi</span><b class="cashv" title="Đã chi từ ví (không gồm trả sau)">${CASH}${money(expW)}</b></div>${crM()}</div></div></div>`+nav;
 h+=LD.length?groups(LD):`<div class="empty">Chưa có giao dịch trong tháng này.<br>Nhấn + để thêm khoản đầu tiên 🌱</div>`}
 else if(S.v==="wal"){
 h+=walHTML()}
