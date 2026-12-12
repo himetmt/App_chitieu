@@ -84,7 +84,7 @@ const crTxt=w=>{const I=crInfo(w);if(I.need>0)return["Kỳ này cần trả "+mo
 const l=[I.iss.length?"Đã đủ kỳ này":"Chưa đến kỳ chốt"];if(I.nx)l.push("Kỳ sau "+money(I.nx.rem)+" · chốt "+fmd(I.nx.st));else if(!I.iss.length)l[0]="Chưa có khoản trả";return l};
 const realTot=()=>S.w.filter(w=>!w.cr).reduce((s,w)=>s+bal(w),0);
 const CLK='<svg class="clk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const CASH='<svg class="clk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>';
+const CASH='<svg class="clk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3"/><path d="M7 9m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z"/><path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/></svg>';
 const crM=()=>{const v=S.tx.filter(t=>t.type==="out"&&t.date.startsWith(S.ym)&&isCr(t.w)).reduce((s,t)=>s+t.amount,0);return v?`<div class="hsub" title="Đã dùng trả sau (tính riêng)">${CLK}${money(v)}</div>`:""};
 const cycPrev=(cs,cd)=>{cs=+cs;cd=+cd;if(!(cs>=1&&cs<=31&&cd>=1&&cd<=31))return"Nhập ngày bắt đầu kỳ và ngày hạn trả (1–31).";const w={cs,cd},[y,m]=cycM(w,TODAY),st=cdt(y,m+1,cs);return"Kỳ hiện tại: "+fmd(cdt(y,m,cs))+" – "+fmd(cEnd(st))+" · chốt "+fmd(st)+" · hạn trả "+fmd(dueOf(w,st))};
 const insTxt=()=>{const w=S.w.find(x=>x.id===D.w),a=calc(D.amt);if(!w||!a)return"Chọn số kỳ để chia tiền trả sau.";const L=plan(w,D.date,a,D.ins||1);return"Trả sau: "+L.slice(0,3).map(x=>money(x.amt)+" (hạn "+fmd(x.due)+")").join(" · ")+(L.length>3?" · …":"")};
@@ -118,7 +118,7 @@ const nav=`<div class="mon"><button data-m="-1" aria-label="Tháng trước">‹
 const SM=stE().filter(t=>t.date.startsWith(S.ym)),inc=sumOf(SM,"in"),exp=sumOf(SM,"out"),expW=sumOf(SM.filter(t=>!isCr(t.w)),"out");
 const LD=L.concat(devs()).sort(cmp);
 if(S.v==="home"){
-h+=`<div class="hero"><small>Số dư</small><div class="big">${money2(realTot())}</div><div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div><span>Đã chi</span><b class="cashv" title="Đã chi từ ví (không gồm trả sau)">${CASH}−${money(expW)}</b></div></div>${crM()}</div>`+nav;
+h+=`<div class="hero"><small>Số dư</small><div class="big">${money2(realTot())}</div><div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div><span>Đã chi</span><b class="cashv" title="Đã chi từ ví (không gồm trả sau)">${CASH}${money(expW)}</b></div></div>${crM()}</div>`+nav;
 h+=LD.length?groups(LD):`<div class="empty">Chưa có giao dịch trong tháng này.<br>Nhấn + để thêm khoản đầu tiên 🌱</div>`}
 else if(S.v==="wal"){
 h+=walHTML()}
