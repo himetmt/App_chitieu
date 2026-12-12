@@ -222,6 +222,8 @@ nav .tab i{display:block;font-style:normal;font-size:20px;line-height:0;margin-b
 nav .tab,.fab,.mon button,.cats button,.chip,.save,.del,.seg button,.pills button,.ib,.top .x,.top .ok,.bkbtn,.wc,.tx,.lg{transition:transform .08s}
 nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,.save:active,.del:active,.seg button:active,.pills button:active,.ib:active,.top .x:active,.top .ok:active,.bkbtn:active{transform:scale(.95)}
 .wc:active,.tx:active,.lg:active{transform:scale(.98)}
+.chip[data-wfull]{color:var(--acc);font-weight:700}
+.save.stk{position:sticky;bottom:0;box-shadow:0 0 0 10px var(--bg)}
 .hsub{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:3px;font-size:13px;font-weight:700;opacity:.92;font-variant-numeric:tabular-nums}
 .clk{flex:none}
 .wsec{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
