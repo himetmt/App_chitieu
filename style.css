@@ -281,3 +281,9 @@ nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,
 .fld input.ctr{text-align:center}
 .spl.ctr{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 .spl.ctr .ico{flex:none}
+.disp .dl2{font-size:11px;color:var(--mute);font-weight:600;margin-top:1px}
+.fld input.w2{flex:2}
+.fld input.ctr:only-child,.fld input.ctr{min-width:0}
+.fld .ctr:not(.w2){flex:1}
+.cp{display:flex;gap:8px;margin:-2px 0 8px}
+.cp .spl{margin:0;flex:1}.cp .spl:first-child{flex:2}

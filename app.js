@@ -83,7 +83,8 @@ return{rows,iss,need,due:opn.length?opn[opn.length-1].due:"",nx:rows.find(r=>r.s
 const crBal=w=>{const b=bal(w);return b<0?"Dư nợ "+money(-b):b>0?"Dư "+money(b):"Dư nợ 0 ₫"};
 const crTxt=w=>{const I=crInfo(w);if(I.need>0)return["Kỳ này cần trả "+money(I.need),"Trước ngày "+fmd(I.due)];
 const l=[I.iss.length?"Đã đủ kỳ này":"Chưa đến kỳ chốt"];if(I.nx)l.push("Kỳ sau "+money(I.nx.rem)+" · chốt "+fmd(I.nx.st));else if(!I.iss.length)l[0]="Chưa có khoản trả";return l};
-const realTot=()=>S.w.filter(w=>!w.cr).reduce((s,w)=>s+bal(w),0);
+const rsv=w=>w.cr?0:(w.rsv||0),avail=w=>w.cr?bal(w):Math.max(0,bal(w)-rsv(w));
+const realTot=()=>S.w.filter(w=>!w.cr).reduce((s,w)=>s+avail(w),0);
 const CLK='<svg class="clk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const CASH='<svg class="clk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3"/><path d="M7 9m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z"/><path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/></svg>';
 const crM=()=>{const v=S.tx.filter(t=>t.type==="out"&&t.date.startsWith(S.ym)&&isCr(t.w)).reduce((s,t)=>s+t.amount,0);return v?`<div class="hsub" title="Đã dùng trả sau (tính riêng)">${CLK}${money(v)}</div>`:""};
@@ -231,14 +232,17 @@ $("#sh").innerHTML=`<b>${E.id?"Sửa danh mục":"Thêm danh mục"}</b><div cla
 const wUsed=id=>!!id&&(S.tx.some(t=>t.w===id||t.w2===id)||S.d.some(d=>d.w===id||d.pays.some(p=>p.w===id)));
 const fmtN=n=>new Intl.NumberFormat("vi-VN").format(n);
 const fmtI=t=>{const neg=t.value.trim().startsWith("-"),d=t.value.replace(/\D/g,"");t.value=(neg?"-":"")+(d?fmtN(+d):"")};
-function wsheet(){V=null;const ex=!!D.id,used=wUsed(D.id),cr=!!D.cr,w=ex?S.w.find(x=>x.id===D.id):null,b=used&&w?bal(w):0,cur=ex&&used&&!cr,num=cur?b:D.init,v0=cur||num?fmtN(num):"";
-const lbl=used?(cr&&b<0?"Dư nợ":"Số dư"):"Số dư đầu",cls=b>0?"in":b<0?"out":"";
-const inp=`<div class="amt"><span class="ai" data-v="${v0||"0"}"><input id="winit" size="1" inputmode="numeric" placeholder="0" value="${v0}" aria-label="${lbl}"></span><small>₫</small></div>`;
-const disp=cr&&!used?"":`<div class="disp w"><div class="dl">${lbl}</div>${used?`<div class="amt ${cls}">${b<0?"−":""}${fmtN(Math.abs(b))}<small>₫</small></div>`:inp}</div>${cur?`<div class="fld"><input id="wcur" class="ctr" inputmode="numeric" placeholder="0 ₫" value="" aria-label="Số dư thực tế"></div><div class="spl ctr" id="bdiff">${ico("scale",16)}<span id="bdt">${bdiffTxt()}</span></div>`:""}`;
-const nm=esc(D.name);
-$("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="Đóng">${ico("x",20)}</button>${ex?`<label class="ttl tn"><span class="ai tt" data-v="${nm||" "}"><input id="wname" size="1" placeholder="Tên ví" maxlength="24" value="${nm}" aria-label="Tên ví"></span></label>`:`<div class="ttl">Thêm ví</div>`}<button class="ok" id="savew" aria-label="Lưu ví">${ico("check",22)}</button></div>${disp}
-${ex?"":`<div class="fld wrow"><input id="wname" placeholder="Tên ví" maxlength="24" value="${nm}"><button class="chip${cr?" on":""}" data-wcr="1">${ico("wallet",18)}Ví trả sau</button></div>`}${cr?`<div class="fld"><label class="wl2">Kỳ bắt đầu từ ngày<input id="wcs" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cs||""}"></label><label class="wl2">Hạn trả vào ngày<input id="wcd" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cd||""}"></label></div><div class="spl" id="wprev">${esc(cycPrev(D.cs,D.cd))}</div>`:""}${ex&&!used&&S.w.length>1?`<button class="del" id="delw">Xóa ví</button>`:""}${used?`<p class="hint">Ví đã có giao dịch nên không thể xóa.</p>`:""}`}
-const wsync=()=>{const g=id=>{const e=$("#"+id);return e?e.value:null},n=g("wname"),i=g("winit"),a=g("wcs"),b=g("wcd"),r=g("wcur");if(r!==null)D.breal=bparse(r);if(n!==null)D.name=n;if(i!==null)D.init=parseInt(i.replace(/[^\d-]/g,""))||0;if(a!==null)D.cs=parseInt(a)||"";if(b!==null)D.cd=parseInt(b)||""};
+function wcard(){const ex=!!D.id,used=wUsed(D.id),cr=!!D.cr,w=ex?S.w.find(x=>x.id===D.id):null,b=used&&w?bal(w):0,r=cr?0:(D.rsv||0);
+if(cr&&!used)return"";
+if(used){const hv=r>0,v=hv?Math.max(0,b-r):b,cls=v>0?"in":v<0?"out":"",lb=cr&&b<0?"Dư nợ":hv?"Tiêu được":"Số dư";
+return `<div class="disp w"><div class="dl">${lb}</div><div class="amt ${cls}">${v<0?"−":""}${fmtN(Math.abs(v))}<small>₫</small></div>${hv?`<div class="dl2">Thực tế ${money(b)}</div>`:""}</div>`}
+const v0=D.init?fmtN(D.init):"";
+return `<div class="disp w"><div class="dl">Số dư đầu</div><div class="amt"><span class="ai" data-v="${v0||"0"}"><input id="winit" size="1" inputmode="numeric" placeholder="0" value="${v0}" aria-label="Số dư đầu"></span><small>₫</small></div></div>`}
+function wsheet(){V=null;const ex=!!D.id,used=wUsed(D.id),cr=!!D.cr,cur=ex&&used&&!cr,nm=esc(D.name),rI=`<input id="wrsv" class="ctr" inputmode="numeric" placeholder="0 ₫" value="${D.rsv?fmtN(D.rsv):""}" aria-label="Duy trì">`;
+const rLine=`<div class="fld">${rI}</div><div class="spl ctr">Duy trì</div>`;
+$("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="Đóng">${ico("x",20)}</button>${ex?`<label class="ttl tn"><span class="ai tt" data-v="${nm||" "}"><input id="wname" size="1" placeholder="Tên ví" maxlength="24" value="${nm}" aria-label="Tên ví"></span></label>`:`<div class="ttl">Thêm ví</div>`}<button class="ok" id="savew" aria-label="Lưu ví">${ico("check",22)}</button></div><div id="wcw">${wcard()}</div>
+${ex?"":`<div class="fld wrow"><input id="wname" placeholder="Tên ví" maxlength="24" value="${nm}"><button class="chip${cr?" on":""}" data-wcr="1">${ico("wallet",18)}Ví trả sau</button>${cr?"":`<button class="chip${D.rsvOn?" on":""}" data-wrs="1">${ico("coin",18)}Duy trì</button>`}</div>`}${!ex&&!cr&&D.rsvOn?rLine:""}${cur?`<div class="fld"><input id="wcur" class="ctr w2" inputmode="numeric" placeholder="0 ₫" value="" aria-label="Cân bằng ví">${rI}</div><div class="cp"><div class="spl ctr" id="bdiff">${ico("scale",16)}<span id="bdt">${bdiffTxt()}</span></div><div class="spl ctr">Duy trì</div></div>`:""}${ex&&!cr&&!used?rLine:""}${cr?`<div class="fld"><label class="wl2">Kỳ bắt đầu từ ngày<input id="wcs" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cs||""}"></label><label class="wl2">Hạn trả vào ngày<input id="wcd" inputmode="numeric" placeholder="1–31" maxlength="2" value="${D.cd||""}"></label></div><div class="spl" id="wprev">${esc(cycPrev(D.cs,D.cd))}</div>`:""}${ex&&!used&&S.w.length>1?`<button class="del" id="delw">Xóa ví</button>`:""}${used?`<p class="hint">Ví đã có giao dịch nên không thể xóa.</p>`:""}`}
+const wsync=()=>{const g=id=>{const e=$("#"+id);return e?e.value:null},n=g("wname"),i=g("winit"),a=g("wcs"),b=g("wcd"),r=g("wcur"),u=g("wrsv");if(r!==null)D.breal=bparse(r);if(u!==null)D.rsv=parseInt(u.replace(/\D/g,""))||0;if(n!==null)D.name=n;if(i!==null)D.init=parseInt(i.replace(/[^\d-]/g,""))||0;if(a!==null)D.cs=parseInt(a)||"";if(b!==null)D.cd=parseInt(b)||""};
 const sync=()=>{const cc=$(".cats");if(cc)D.cs=cc.scrollLeft;const nt=$("#note");if(nt)D.note=nt.value;const pp=$("#ppl");if(pp)D.ppl=pp.value;D.date=$("#date").value||TODAY;D.w=$("#w").value;const x=$("#w2");if(x)D.w2=x.value;const is=$("#ins");if(is)D.ins=+is.value};
 const shake=()=>$("#sh").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],200);
 function open(t){const lw=(S.tx[S.tx.length-1]||{}).w,w=S.w.some(x=>x.id===lw)?lw:S.w[0].id;
@@ -296,10 +300,11 @@ if(D.split&&D.type==="out"&&!D.id)return saveSplit(a);
 const t={id:D.id||Date.now(),type:D.type,amount:a,cat:D.type==="tf"?"":D.cat,note:D.note.trim(),date:D.date,w:D.w,sp:D.sp};if(D.type==="tf")t.w2=D.w2;if(D.type==="out"&&isCr(D.w))t.ins=D.ins||1;
 S.tx=S.tx.filter(x=>x.id!==t.id).concat(t);save();done(t.date);back()}
 else if(b.id==="savew"){wsync();const n=D.name.trim();if(!n)return shake();let f={};if(D.cr){if(!(D.cs>=1&&D.cs<=31&&D.cd>=1&&D.cd<=31))return shake();f={cr:1,cs:D.cs,cd:D.cd}}
-const sn=snap();let wid=D.id;
-if(D.id){const w=S.w.find(x=>x.id===D.id);w.name=n;w.init=D.init||0;delete w.cr;delete w.cs;delete w.cd;Object.assign(w,f)}else S.w.push({id:"w"+Date.now(),name:n,init:D.init||0,...f});
+const sn=snap();let wid=D.id;const rs=D.cr?0:(D.id||D.rsvOn?D.rsv||0:0);
+if(D.id){const w=S.w.find(x=>x.id===D.id);w.name=n;w.init=D.init||0;delete w.cr;delete w.cs;delete w.cd;delete w.rsv;Object.assign(w,f,rs?{rsv:rs}:{})}else S.w.push({id:"w"+Date.now(),name:n,init:D.init||0,...f,...(rs?{rsv:rs}:{})});
 let msg="";if(wid&&!D.cr&&D.breal!=null&&wUsed(wid)){const w=S.w.find(x=>x.id===wid),d=D.breal-bal(w);if(d){S.tx.push({id:Date.now(),type:d>0?"in":"out",amount:Math.abs(d),cat:"_adj",note:"",date:TODAY,w:wid});msg="Đã cân bằng ví"}}
 const vb=D.vb;save();close();render();if(vb)showV(vb);if(msg)toast(msg,()=>restore(sn))}
+else if(b.dataset.wrs){wsync();D.rsvOn=!D.rsvOn;wsheet();if(D.rsvOn){const r=$("#wrsv");r&&r.focus()}}
 else if(b.id==="delw"){const sn=snap();S.w=S.w.filter(x=>x.id!==D.id);save();close();render();toast("Đã xóa ví",()=>restore(sn))}
 else if(b.id==="addb"){const f=S.c.out.find(c=>!(S.b[c[0]]>0));D={cat:f?f[0]:"",lim:0};bsheet();show()}
 else if(b.dataset.bud){D={cat:b.dataset.bud,lim:S.b[b.dataset.bud]||0,edit:1};bsheet();show()}
@@ -361,7 +366,7 @@ return `<div class="card bc lc"><div style="position:relative">${svg}<div class=
 const WP=["#5BA9E8","#3FB68B","#B388EB","#F29A4A","#3FD0BC","#E0A32E"];
 function walHTML(){const mo=TODAY.slice(0,7),R=S.w.filter(w=>!w.cr),C=S.w.filter(w=>w.cr);
 const card=(w,i)=>{const c=w.cr?"#EF5B6B":WP[i%WP.length],L=stE().filter(t=>t.w===w.id&&t.date.startsWith(mo)),a=sumOf(L,"in"),o=sumOf(L,"out");
-return `<button class="wc" data-wid="${w.id}" style="background:linear-gradient(135deg,${c},${c}b3)"><span class="wi">${ico("wallet",22)}</span><span class="wn">${esc(w.name)}</span><b class="wb">${w.cr?crBal(w):money2(bal(w))}</b><span class="wm">${w.cr?crTxt(w).map(esc).join("<br>"):`Tháng này: +${short(a)} · −${short(o)}`}</span></button>`};
+return `<button class="wc" data-wid="${w.id}" style="background:linear-gradient(135deg,${c},${c}b3)"><span class="wi">${ico("wallet",22)}</span><span class="wn">${esc(w.name)}</span><b class="wb">${w.cr?crBal(w):money2(avail(w))}</b><span class="wm">${w.cr?crTxt(w).map(esc).join("<br>"):rsv(w)>0?`Thực tế ${money(bal(w))}`:`Tháng này: +${short(a)} · −${short(o)}`}</span></button>`};
 const cs=C.length?`<div class="wsec"><h2>Ví trả sau</h2><b>${money2(C.reduce((s,w)=>s+bal(w),0))}</b></div><div class="wg" style="margin-top:0">${C.map(card).join("")}<button class="wc add" id="addcw">+ Thêm ví trả sau</button></div>`:"";
 return `<div class="whero"><small>Tổng số dư</small><div class="big">${money2(realTot())}</div><small>${R.length} ví</small></div><div class="wg">${R.map(card).join("")}<button class="wc add" id="addw">+ Thêm ví</button></div>${cs}${bkHTML()}`}
 function statsHTML(){const p=S.sp,a=S.sa,r=rng(a,p),pa=shiftA(a,p,-1),pr=rng(pa,p),now=TODAY>=r[0]&&TODAY<=r[1];
@@ -388,7 +393,7 @@ function bsheet(){V=null;const ed=!!D.edit,av=S.c.out.filter(c=>ed?c[0]===D.cat:
 $("#sh").innerHTML=`<b>${ed?"Sửa ngân sách":"Thêm ngân sách"}</b>`+(av.length?`<div class="cats full" style="margin:12px 0">${av.map(c=>`<button data-bcat="${c[0]}" class="${D.cat===c[0]?"on":""}"><span class="ci">${ico(c[1],24)}</span>${esc(c[2])}</button>`).join("")}</div><div class="fld"><input id="bamt" inputmode="numeric" placeholder="Hạn mức mỗi tháng (₫)" value="${D.lim||""}"></div><div class="spl" id="bprev">${D.lim?money(D.lim)+" mỗi tháng":bHint}</div><button class="save" id="saveb">Lưu ngân sách</button>`+(ed?`<button class="del" id="delb">Xóa ngân sách</button>`:""):`<p class="hint">Tất cả danh mục chi đều đã có ngân sách.</p>`)}
 const bnum=()=>{const i=$("#bamt");if(i)D.lim=parseInt(i.value.replace(/\D/g,""))||0};
 const bparse=v=>{const n=String(v).replace(/[^\d-]/g,"");return n===""||n==="-"?null:parseInt(n)};
-const BH="Cân bằng ví";const bdiffTxt=()=>{const w=S.w.find(x=>x.id===D.id);if(!w||D.breal==null)return BH;const d=D.breal-bal(w);return d===0?BH:(d>0?"Lệch +":"Lệch −")+money(Math.abs(d))+" · sẽ thêm khoản "+(d>0?"thu":"chi")+" điều chỉnh "+money(Math.abs(d))};
+const BH="Cân bằng ví";const bdiffTxt=()=>{const w=S.w.find(x=>x.id===D.id);if(!w||D.breal==null)return BH;const d=D.breal-bal(w);return d===0?BH:(d>0?"Lệch +":"Lệch −")+money(Math.abs(d))};
 function detail(key){V=null;D=null;const k=key[0],id=key.slice(2),ty=S.st==="in"?"in":"out",r=rng(S.sa,S.sp);
 const L=stE().filter(t=>t.type===ty&&inR(t,r)&&(k==="c"?t.cat===id:k==="w"?t.w===id:t.date.startsWith(id))).sort(cmp),sum=sumOf(L),all=sumT(ty,r);
 const ti=k==="c"?cat(ty,id)[2]:k==="w"?wn(id):id.length>7?dayLabel(id):"Tháng "+Number(id.slice(5))+"/"+id.slice(0,4);
@@ -417,6 +422,7 @@ if(t.id==="note"&&D&&!D.mode&&D.type!=="tf"&&!D.manual){const g=suggest(t.value,
 else if((t.id==="wcs"||t.id==="wcd")&&D){const p=$("#wprev");if(p)p.textContent=cycPrev($("#wcs").value,$("#wcd").value)}
 else if(t.id==="ppl"&&D){D.ppl=t.value;const x=$("#spl");if(x)x.textContent=splTxt()}
 else if(t.id==="wcur"&&D){fmtI(t);D.breal=bparse(t.value);const q=$("#bdt");if(q)q.textContent=bdiffTxt()}
+else if(t.id==="wrsv"&&D){t.value=t.value.replace(/-/g,"");fmtI(t);D.rsv=parseInt(t.value.replace(/\D/g,""))||0;const c=$("#wcw");if(c&&wUsed(D.id))c.innerHTML=wcard()}
 else if(t.id==="winit"&&D){fmtI(t);D.init=bparse(t.value)||0;t.parentNode.dataset.v=t.value||"0"}
 else if(t.id==="wname"&&D&&t.parentNode.classList.contains("ai"))t.parentNode.dataset.v=t.value||" "
 else if(t.id==="bamt"&&D){bnum();const q=$("#bprev");if(q)q.textContent=D.lim?money(D.lim)+" mỗi tháng":bHint}});
