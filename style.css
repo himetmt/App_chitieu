@@ -290,11 +290,13 @@ nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,
 
 .fld input.wbig{font-size:20px;font-weight:800;padding:14px 14px}
 .lack{color:var(--out);font-size:13px;font-weight:600;text-align:center;margin:-2px 2px 8px}
-#pk{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:40}
+#pk{position:fixed;inset:0;background:transparent;display:none;z-index:40}
 #pk.open{display:block}
-.pks{position:absolute;left:0;right:0;bottom:0;max-height:70dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto}
-.pkt{text-align:center;font-weight:800;margin:2px 0 10px}
-.pr{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:14px;text-align:left;font-weight:600;background:none;border:0;color:inherit;font-family:inherit;font-size:15px}
+.pks{position:fixed;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;transform-origin:top left;animation:pkin .16s ease-out}
+.pks.up{transform-origin:bottom left;animation-name:pkup}
+@keyframes pkin{from{opacity:0;transform:translateY(-8px) scaleY(.92)}to{opacity:1;transform:none}}
+@keyframes pkup{from{opacity:0;transform:translateY(8px) scaleY(.92)}to{opacity:1;transform:none}}
+.pr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:14px;text-align:left;font-weight:600;background:none;border:0;color:inherit;font-family:inherit;font-size:15px}
 .pr .pi{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center}
 .pr .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}

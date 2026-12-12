@@ -208,14 +208,19 @@ $("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="�
 +(b<0?`<button class="save stk" id="wpay" data-wpay="${id}">Thanh toán</button>`:`<p class="hint">Không còn dư nợ</p>`)}
 /* ===== BẢNG CHỌN VÍ ===== */
 function closePick(){const p=$("#pk");if(p)p.classList.remove("open")}
-function openPick(id){const sel=$("#"+id);if(!sel)return;let p=$("#pk");
+function openPick(id,btn){const sel=$("#"+id);if(!sel)return;let p=$("#pk");
 if(!p){p=document.createElement("div");p.id="pk";document.body.appendChild(p);
 p.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===p)return closePick();if(!b||!b.dataset.pv)return;
 const f=p.dataset.for,s=$("#"+f);closePick();if(f==="spsel"){S.sp=b.dataset.pv;render();return}if(s&&D){s.value=b.dataset.pv;sync();if(f==="w"&&!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet()}})}
 const wal=id==="w"||id==="w2",bl=sel.dataset.bl==="1",cur=sel.value,lb=sel.dataset.lb;
 const rows=[...sel.options].map(o=>{const w=S.w.find(x=>x.id===o.value),av=bl&&w&&!w.cr?avail(w):null;
 return `<button class="pr${o.value===cur?" on":""}${av===0?" z":""}" data-pv="${o.value}">${wal?`<span class="pi">${ico("wallet",20)}</span>`:""}<span class="pn">${esc(o.textContent)}</span>${av!==null?`<b>${money(av)}</b>`:o.value===cur?ico("check",20):""}</button>`}).join("");
-p.dataset.for=id;p.innerHTML=`<div class="pks"><div class="pkt">${lb==="Ví"?"Chọn ví":lb}</div>${rows}</div>`;p.classList.add("open");
+p.dataset.for=id;p.innerHTML=`<div class="pks" role="listbox" aria-label="${esc(lb||"")}">${rows}</div>`;p.classList.add("open");
+const pn=p.querySelector(".pks");
+if(btn){const r=btn.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;pn.style.minWidth=Math.max(r.width,wal&&bl?250:160)+"px";pn.style.maxWidth=(vw-16)+"px";
+const w=pn.offsetWidth,h=pn.scrollHeight,below=vh-r.bottom-14,above=r.top-14;pn.style.left=Math.max(8,Math.min(r.left,vw-8-w))+"px";
+if(h<=below||below>=above){pn.style.top=(r.bottom+6)+"px";pn.style.maxHeight=Math.max(120,below)+"px"}
+else{pn.classList.add("up");pn.style.bottom=(vh-r.top+6)+"px";pn.style.maxHeight=Math.max(120,above)+"px"}}
 const on=p.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})}
 /* ===== KHÔNG CHI QUÁ SỐ DƯ (không áp dụng ví trả sau) ===== */
 const addE=(o,w,v)=>{if(w)o[w]=(o[w]||0)+v};
@@ -278,7 +283,7 @@ const close=()=>{V=null;$("#ov").classList.remove("open")};
 const back=()=>{if(D&&D.vb)showV(D.vb)};
 document.addEventListener("click",e=>{
 const b=e.target.closest("button");if(e.target===$("#ov"))return close();if(!b)return;
-if(b.dataset.pk)return openPick(b.dataset.pk);
+if(b.dataset.pk)return openPick(b.dataset.pk,b);
 if(b.dataset.sp){S.sp=b.dataset.sp;render()}
 else if(b.dataset.sn){S.sa=shiftA(S.sa,S.sp,+b.dataset.sn);render()}
 else if(b.dataset.st){S.st=b.dataset.st;render()}
