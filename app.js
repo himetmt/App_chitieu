@@ -206,12 +206,26 @@ $("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="�
 +(R.length?`<div class="vh2">Lịch các kỳ</div><div class="card">${R.map(r=>`<div class="vr"><div class="l">Kỳ ${fmd(cBeg(w,r.st))} – ${fmd(cEnd(r.st))}<small>${r.st<=TODAY?"Đã chốt":"Chốt "+fmd(r.st)} · hạn ${fmd(r.due)}${r.paid?" · đã trả "+money(r.paid):""}</small></div><b>${money(r.rem)}</b></div>`).join("")}</div>`:"")
 +(L.length?`<div class="vh2">Giao dịch</div><div class="card">${L.map(t=>`<div class="grp">${rowI(t)}</div>`).join("")}</div>`:"")
 +(b<0?`<button class="save stk" id="wpay" data-wpay="${id}">Thanh toán</button>`:`<p class="hint">Không còn dư nợ</p>`)}
+/* ===== KHÔNG CHI QUÁ SỐ DƯ (không áp dụng ví trả sau) ===== */
+const addE=(o,w,v)=>{if(w)o[w]=(o[w]||0)+v};
+const txE=(o,t,k)=>{if(t.type==="in")addE(o,t.w,k*t.amount);else if(t.type==="out")addE(o,t.w,-k*t.amount);else if(t.type==="tf"){addE(o,t.w,-k*t.amount);addE(o,t.w2,k*t.amount)}};
+const dbE=(o,d,k)=>addE(o,d.w,(d.kind==="lend"?-1:1)*k*d.amount);
+function dlt(a){const N={},o={},both=f=>{f(N);f(o)};if(!a)return{N,o};
+if(D.mode==="wpay"){const w=S.w.find(x=>x.id===D.wid),m=w?Math.max(0,-bal(w)):0;both(q=>addE(q,D.w,-Math.min(a,m)))}
+else if(D.mode==="repay"){const d=S.d.find(x=>x.id===D.did);if(d)both(q=>addE(q,D.w,(d.kind==="lend"?1:-1)*Math.min(a,rem(d))))}
+else if(D.mode==="debt"){both(q=>addE(q,D.w,(D.type==="lend"?-1:1)*a));const d=D.eid&&S.d.find(x=>x.id===D.eid);if(d)dbE(o,d,-1)}
+else if(D.grp){const t=S.tx.find(x=>x.id===D.id);if(t){txE(o,t,-1);S.d.filter(d=>d.sp===t.sp).forEach(d=>dbE(o,d,-1))}both(q=>addE(q,D.w,-a))}
+else if(D.split&&D.type==="out"&&!D.id)both(q=>addE(q,D.w,-a));
+else{const old=D.id&&S.tx.find(x=>x.id===D.id);if(old)txE(o,old,-1);both(q=>txE(q,{type:D.type,amount:a,w:D.w,w2:D.w2},1))}
+return{N,o}}
+const lackW=r=>{for(const id in r.N){const w=S.w.find(x=>x.id===id);if(w&&!w.cr&&r.N[id]<0&&r.o[id]<0&&bal(w)+r.o[id]<rsv(w))return w}return null};
+function lackMsg(){const a=calc(D.amt);if(!a)return"";const r=dlt(a),w=lackW(r);if(!w)return"";const room=Math.max(0,bal(w)+(r.o[w.id]-r.N[w.id])-rsv(w));return"Ví "+esc(w.name)+" chỉ chi được tối đa "+money(room)}
 function sheet(){V=null;const k=D.type,m=D.mode,canSplit=!m&&k==="out"&&!D.id&&!isCr(D.w),has=/[+\-*/]/.test(D.amt);
 const dd=m==="repay"?S.d.find(x=>x.id===D.did):null,wp=m==="wpay"?S.w.find(x=>x.id===D.wid):null;
 const fl=m==="repay"?(k==="lend"?"in":"out"):k==="borrow"?"in":k==="lend"?"out":k;
 const disp=D.amt?D.amt.replace(/\d+/g,n=>new Intl.NumberFormat("vi-VN").format(+n)).replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−"):"0";
 const opts=id=>S.w.filter(w=>!m||!w.cr||w.id===id).map(w=>`<option value="${w.id}"${w.id===id?" selected":""}>${esc(w.name)}</option>`).join("");
-const wc=(id,lb,v)=>`<label class="chip">${ico("wallet",18)}<span class="t">${esc(wn(v))}</span>${ico("chev",12)}<select id="${id}" aria-label="${lb}">${opts(v)}</select></label>`;
+const outT=m==="debt"?k==="lend":m==="repay"?k==="borrow":m==="wpay"||k==="out"||k==="tf",wc=(id,lb,v)=>`<label class="chip">${ico("wallet",18)}<span class="t">${esc(wn(v))}${id==="w"&&outT&&S.w.some(x=>x.id===v&&!x.cr)?`<small>${short(avail(S.w.find(x=>x.id===v)))}</small>`:""}</span>${ico("chev",12)}<select id="${id}" aria-label="${lb}">${opts(v)}</select></label>`;
 const dc=`<label class="chip">${ico("cal",18)}<span class="t">${dl(D.date)}</span><input id="date" type="date" value="${D.date}" max="2100-12-31" aria-label="Ngày"></label>`;
 const keys=[["7"],["8"],["9"],["/","÷"],["4"],["5"],["6"],["*","×"],["1"],["2"],["3"],["-","−"],["⌫","⌫","fn"],["0"],["=","=","op"],["+","+"]];
 const tabs=m==="debt"?[["lend","Cho vay"],["borrow","Đi vay"]]:[["out","Chi tiêu"],["in","Thu nhập"],["tf","Chuyển ví"]];
@@ -219,7 +233,7 @@ const l=k==="lend",info=dd?dsumH(dd):wp?wpSum(wp):"";
 const insC=!m&&k==="out"&&!D.grp&&isCr(D.w),insH=insC?`<label class="chip">${ico("cal",18)}<span class="t">Trả sau ${D.ins||1} kỳ</span>${ico("chev",12)}<select id="ins" aria-label="Số kỳ trả sau">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${(D.ins||1)===i+1?" selected":""}>Trả sau ${i+1} kỳ</option>`).join("")}</select></label>`:"";
 const mid=m==="wpay"?`<div class="ttl">Thanh toán ${esc(wp?wp.name:"")}</div>`:m==="repay"?`<div class="ttl">${k==="lend"?"Thu nợ từ ":"Trả nợ cho "}${esc(dd?dd.person:"")}</div>`:D.eid?`<div class="ttl">Sửa khoản ${k==="lend"?"cho vay":"đi vay"}</div>`:`<div class="seg" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([t,l])=>`<button data-t="${t}" class="${k===t?"on":""}">${l}</button>`).join("")}</div>`;
 $("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="Hủy, không thêm">${ico("x",20)}</button>${mid}<button class="ok" id="save" aria-label="Lưu">${ico("check",22)}</button></div>${info}
-<div class="disp"><div class="amt ${fl}${disp.length>12?" s":""}">${disp}${has?"":"<small>₫</small>"}</div>${has?`<div class="res">= ${money(calc(D.amt))}</div>`:""}</div>
+<div class="disp"><div class="amt ${fl}${disp.length>12?" s":""}">${disp}${has?"":"<small>₫</small>"}</div>${has?`<div class="res">= ${money(calc(D.amt))}</div>`:""}</div>${lackMsg()?`<div class="lack">${lackMsg()}</div>`:""}
 ${m==="repay"||m==="wpay"?"":`<div class="fld"><input id="note" placeholder="${m?"Tên người (vd: Nam)":"Ghi chú (vd: cafe, quần áo)"}" value="${esc(D.note)}" maxlength="80"></div>`}
 ${m||k==="tf"?"":`<div class="cats">${S.c[k].map(c=>`<button data-c="${c[0]}" class="${D.cat===c[0]?"on":""}"><span class="ci">${ico(c[1],24)}</span>${esc(c[2])}</button>`).join("")}<button data-ce="1"><span class="ci">${ico("plus",24)}</span>Sửa</button></div>`}
 <div class="chips">${wc("w",k==="tf"?"Từ ví":"Ví",D.w)}${k==="tf"?`<span class="arr">→</span>${wc("w2","Đến ví",D.w2)}`:""}${dc}${insH}${m==="repay"?`<button class="chip" data-full="1">Trả đủ</button>`:""}${wp?wpChips(wp):""}${canSplit?`<button class="chip${D.split?" on":""}" data-split="1">${ico("people",18)}Chia đều</button>`:""}</div>${insC?`<div class="spl">${esc(insTxt())}</div>`:""}${(canSplit&&D.split)||D.grp?`<div class="fld"><input id="ppl" placeholder="Tên người cùng chia (vd: Nam, Lan)" value="${esc(D.ppl||"")}" maxlength="120"></div><div class="spl" id="spl">${splTxt()}</div>`:""}
@@ -234,7 +248,7 @@ const fmtN=n=>new Intl.NumberFormat("vi-VN").format(n);
 const fmtI=t=>{const neg=t.value.trim().startsWith("-"),d=t.value.replace(/\D/g,"");t.value=(neg?"-":"")+(d?fmtN(+d):"")};
 function wcard(){const ex=!!D.id,used=wUsed(D.id),cr=!!D.cr,w=ex?S.w.find(x=>x.id===D.id):null,b=used&&w?bal(w):0,r=cr?0:(D.rsv||0);
 if(cr&&!used)return"";
-if(used){const hv=r>0,v=hv?Math.max(0,b-r):b,cls=v>0?"in":v<0?"out":"",lb=cr&&b<0?"Dư nợ":hv?"Tiêu được":"Số dư";
+if(used){const hv=r>0,v=hv?Math.max(0,b-r):b,cls=v>0?"in":v<0?"out":"",lb=cr&&b<0?"Dư nợ":"Số dư";
 return `<div class="disp w"><div class="dl">${lb}</div><div class="amt ${cls}">${v<0?"−":""}${fmtN(Math.abs(v))}<small>₫</small></div>${hv?`<div class="dl2">Thực tế ${money(b)}</div>`:""}</div>`}
 const v0=D.init?fmtN(D.init):"";
 return `<div class="disp w"><div class="dl">Số dư đầu</div><div class="amt"><span class="ai" data-v="${v0||"0"}"><input id="winit" size="1" inputmode="numeric" placeholder="0" value="${v0}" aria-label="Số dư đầu"></span><small>₫</small></div></div>`}
@@ -294,7 +308,7 @@ else if(b.dataset.i){E.name=$("#cname").value;E.ic=b.dataset.i;ce()}
 else if(b.id==="csave"){const n=$("#cname").value.trim();if(!n)return shake();const L=S.c[E.type];if(E.id){const c=L.find(x=>x[0]===E.id);c[1]=E.ic;c[2]=n}else L.push(["c"+Date.now(),E.ic,n]);save();cm()}
 else if(b.id==="cdel"){S.c[E.type]=S.c[E.type].filter(x=>x[0]!==E.id);if(E.type==="out")delete S.b[E.id];if(!S.c[D.type].some(x=>x[0]===D.cat))D.cat=S.c[D.type][0][0];save();cm()}
 else if(b.dataset.k){sync();press(b.dataset.k);sheet()}
-else if(b.id==="save"){sync();const a=calc(D.amt);if(D.mode==="wpay")return saveWpay(a);if(D.mode)return saveDebt(a);if(!a||(D.type==="tf"&&D.w===D.w2))return shake();
+else if(b.id==="save"){sync();const a=calc(D.amt);if(lackW(dlt(a)))return shake();if(D.mode==="wpay")return saveWpay(a);if(D.mode)return saveDebt(a);if(!a||(D.type==="tf"&&D.w===D.w2))return shake();
 if(D.grp)return saveGrp(a);
 if(D.split&&D.type==="out"&&!D.id)return saveSplit(a);
 const t={id:D.id||Date.now(),type:D.type,amount:a,cat:D.type==="tf"?"":D.cat,note:D.note.trim(),date:D.date,w:D.w,sp:D.sp};if(D.type==="tf")t.w2=D.w2;if(D.type==="out"&&isCr(D.w))t.ins=D.ins||1;
@@ -428,7 +442,7 @@ else if(t.id==="wname"&&D&&t.parentNode.classList.contains("ai"))t.parentNode.da
 else if(t.id==="bamt"&&D){bnum();const q=$("#bprev");if(q)q.textContent=D.lim?money(D.lim)+" mỗi tháng":bHint}});
 document.addEventListener("change",e=>{const t=e.target,c=t.closest&&t.closest(".chip");
 if(c)c.querySelector(".t").textContent=t.tagName==="SELECT"?t.selectedOptions[0].text:dl(t.value);
-if(t.id==="w"&&D&&!D.mode&&D.type==="out"){sync();if(isCr(D.w))D.split=false;sheet();return}
+if(t.id==="w"&&D){sync();if(!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet();return}
 if(t.id==="spsel"){S.sp=t.value;render()}
 else if(t.id==="bkfile"){const f=t.files[0];t.value="";if(f)readBackup(f)}});
 render();
