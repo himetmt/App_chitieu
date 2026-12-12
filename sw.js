@@ -1,4 +1,4 @@
-const CACHE = "so-chi-tieu-v5";
+const CACHE = "so-chi-tieu-v6";
 const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

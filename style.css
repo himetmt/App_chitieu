@@ -287,3 +287,5 @@ nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,
 .fld .ctr:not(.w2){flex:1}
 .cp{display:flex;gap:8px;margin:-2px 0 8px}
 .cp .spl{margin:0;flex:1}.cp .spl:first-child{flex:2}
+
+.fld input.wbig{font-size:20px;font-weight:800;padding:14px 14px}
