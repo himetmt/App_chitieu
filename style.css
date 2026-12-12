@@ -290,7 +290,7 @@ nav .tab:active,.fab:active,.mon button:active,.cats button:active,.chip:active,
 
 .fld input.wbig{font-size:20px;font-weight:800;padding:14px 14px}
 .lack{color:var(--out);font-size:13px;font-weight:600;text-align:center;margin:-2px 2px 8px}
-#pk{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:20}
+#pk{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:40}
 #pk.open{display:block}
 .pks{position:absolute;left:0;right:0;bottom:0;max-height:70dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto}
 .pkt{text-align:center;font-weight:800;margin:2px 0 10px}

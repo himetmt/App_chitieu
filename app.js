@@ -211,10 +211,10 @@ function closePick(){const p=$("#pk");if(p)p.classList.remove("open")}
 function openPick(id){const sel=$("#"+id);if(!sel)return;let p=$("#pk");
 if(!p){p=document.createElement("div");p.id="pk";document.body.appendChild(p);
 p.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===p)return closePick();if(!b||!b.dataset.pv)return;
-const s=$("#"+p.dataset.for);if(s&&D){s.value=b.dataset.pv;sync();if(p.dataset.for==="w"&&!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet()}closePick()})}
-const bl=sel.dataset.bl==="1",cur=sel.value,lb=sel.dataset.lb;
+const f=p.dataset.for,s=$("#"+f);closePick();if(f==="spsel"){S.sp=b.dataset.pv;render();return}if(s&&D){s.value=b.dataset.pv;sync();if(f==="w"&&!D.mode&&D.type==="out"&&isCr(D.w))D.split=false;sheet()}})}
+const wal=id==="w"||id==="w2",bl=sel.dataset.bl==="1",cur=sel.value,lb=sel.dataset.lb;
 const rows=[...sel.options].map(o=>{const w=S.w.find(x=>x.id===o.value),av=bl&&w&&!w.cr?avail(w):null;
-return `<button class="pr${o.value===cur?" on":""}${av===0?" z":""}" data-pv="${o.value}"><span class="pi">${ico("wallet",20)}</span><span class="pn">${esc(o.textContent)}</span>${av!==null?`<b>${money(av)}</b>`:""}</button>`}).join("");
+return `<button class="pr${o.value===cur?" on":""}${av===0?" z":""}" data-pv="${o.value}">${wal?`<span class="pi">${ico("wallet",20)}</span>`:""}<span class="pn">${esc(o.textContent)}</span>${av!==null?`<b>${money(av)}</b>`:o.value===cur?ico("check",20):""}</button>`}).join("");
 p.dataset.for=id;p.innerHTML=`<div class="pks"><div class="pkt">${lb==="Ví"?"Chọn ví":lb}</div>${rows}</div>`;p.classList.add("open");
 const on=p.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})}
 /* ===== KHÔNG CHI QUÁ SỐ DƯ (không áp dụng ví trả sau) ===== */
@@ -241,7 +241,7 @@ const dc=`<label class="chip">${ico("cal",18)}<span class="t">${dl(D.date)}</spa
 const keys=[["7"],["8"],["9"],["/","÷"],["4"],["5"],["6"],["*","×"],["1"],["2"],["3"],["-","−"],["⌫","⌫","fn"],["0"],["=","=","op"],["+","+"]];
 const tabs=m==="debt"?[["lend","Cho vay"],["borrow","Đi vay"]]:[["out","Chi tiêu"],["in","Thu nhập"],["tf","Chuyển ví"]];
 const l=k==="lend",info=dd?dsumH(dd):wp?wpSum(wp):"";
-const insC=!m&&k==="out"&&!D.grp&&isCr(D.w),insH=insC?`<label class="chip">${ico("cal",18)}<span class="t">Trả sau ${D.ins||1} kỳ</span>${ico("chev",12)}<select id="ins" aria-label="Số kỳ trả sau">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${(D.ins||1)===i+1?" selected":""}>Trả sau ${i+1} kỳ</option>`).join("")}</select></label>`:"";
+const insC=!m&&k==="out"&&!D.grp&&isCr(D.w),insH=insC?`<button class="chip" data-pk="ins" aria-label="Số kỳ trả sau">${ico("cal",18)}<span class="t">Trả sau ${D.ins||1} kỳ</span>${ico("chev",12)}</button><select id="ins" hidden data-lb="Số kỳ trả sau">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${(D.ins||1)===i+1?" selected":""}>Trả sau ${i+1} kỳ</option>`).join("")}</select>`:"";
 const mid=m==="wpay"?`<div class="ttl">Thanh toán ${esc(wp?wp.name:"")}</div>`:m==="repay"?`<div class="ttl">${k==="lend"?"Thu nợ từ ":"Trả nợ cho "}${esc(dd?dd.person:"")}</div>`:D.eid?`<div class="ttl">Sửa khoản ${k==="lend"?"cho vay":"đi vay"}</div>`:`<div class="seg" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([t,l])=>`<button data-t="${t}" class="${k===t?"on":""}">${l}</button>`).join("")}</div>`;
 $("#sh").innerHTML=`<div class="top"><button class="x" id="cancel" aria-label="Hủy, không thêm">${ico("x",20)}</button>${mid}<button class="ok" id="save" aria-label="Lưu">${ico("check",22)}</button></div>${info}
 <div class="disp"><div class="amt ${fl}${disp.length>12?" s":""}">${disp}${has?"":"<small>₫</small>"}</div>${has?`<div class="res">= ${money(calc(D.amt))}</div>`:""}</div>${lackMsg()?`<div class="lack">${lackMsg()}</div>`:""}
@@ -399,7 +399,7 @@ function statsHTML(){const p=S.sp,a=S.sa,r=rng(a,p),pa=shiftA(a,p,-1),pr=rng(pa,
 const cu=now?PN[p][0]:plabel(a,p).toLowerCase(),ex=sumT("out",r),inc=sumT("in",r),pex=sumT("out",pr),pin=sumT("in",pr);
 const ty=S.st,v=ty==="out"?ex:inc,ss=S.ss==="bud"&&ty!=="out"?"cat":S.ss,PO=[["w","Tuần"],["m","Tháng"],["y","Năm"]];
 const nt=ty==="out"?cline(ex,pex,false):cline(inc,pin,true);
-let h=`<div class="shero"><div class="sbar"><label class="chip"><span class="t">${PO.find(o=>o[0]===p)[1]}</span>${ico("chev",12)}<select id="spsel" aria-label="Xem theo">${PO.map(([k,l])=>`<option value="${k}"${k===p?" selected":""}>${l}</option>`).join("")}</select></label><div class="mon"><button data-sn="-1" aria-label="Kỳ trước">‹</button><b>${plabel(a,p).replace(/^(Tháng|Năm) /,"")}</b><button data-sn="1" aria-label="Kỳ sau">›</button></div></div>${segH("st",ty,[["out","Chi tiêu"],["in","Thu nhập"]])}<small>${ty==="out"?"Đã chi":"Đã thu"} ${cu}</small><div class="row2"><div class="big">${money(v)}</div>${nt}</div></div><div class="pills${ty==="out"?" p4":""}">${[["cat","Danh mục"],["wal","Ví"],["trend","Xu hướng"]].concat(ty==="out"?[["bud","Ngân sách"]]:[]).map(([k,l])=>`<button data-ss="${k}" class="${ss===k?"on":""}">${l}</button>`).join("")}</div>`;
+let h=`<div class="shero"><div class="sbar"><button class="chip" data-pk="spsel" aria-label="Xem theo"><span class="t">${PO.find(o=>o[0]===p)[1]}</span>${ico("chev",12)}</button><select id="spsel" hidden data-lb="Xem theo">${PO.map(([k,l])=>`<option value="${k}"${k===p?" selected":""}>${l}</option>`).join("")}</select><div class="mon"><button data-sn="-1" aria-label="Kỳ trước">‹</button><b>${plabel(a,p).replace(/^(Tháng|Năm) /,"")}</b><button data-sn="1" aria-label="Kỳ sau">›</button></div></div>${segH("st",ty,[["out","Chi tiêu"],["in","Thu nhập"]])}<small>${ty==="out"?"Đã chi":"Đã thu"} ${cu}</small><div class="row2"><div class="big">${money(v)}</div>${nt}</div></div><div class="pills${ty==="out"?" p4":""}">${[["cat","Danh mục"],["wal","Ví"],["trend","Xu hướng"]].concat(ty==="out"?[["bud","Ngân sách"]]:[]).map(([k,l])=>`<button data-ss="${k}" class="${ss===k?"on":""}">${l}</button>`).join("")}</div>`;
 if(ss==="bud")return h+budHTML(a,p,r);
 if(!v)return h+`<div class="empty">Chưa có khoản ${ty==="out"?"chi":"thu"} nào trong kỳ này.</div>`;
 if(ss==="trend")return h+trend(r,p,ty,v);
