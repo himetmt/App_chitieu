@@ -82,10 +82,9 @@ return{rows,iss,need,due:opn.length?opn[opn.length-1].due:"",nx:rows.find(r=>r.s
 const crBal=w=>{const b=bal(w);return b<0?"Dư nợ "+money(-b):b>0?"Dư "+money(b):"Dư nợ 0 ₫"};
 const crTxt=w=>{const I=crInfo(w);if(I.need>0)return["Kỳ này cần trả "+money(I.need),"Trước ngày "+fmd(I.due)];
 const l=[I.iss.length?"Đã đủ kỳ này":"Chưa đến kỳ chốt"];if(I.nx)l.push("Kỳ sau "+money(I.nx.rem)+" · chốt "+fmd(I.nx.st));else if(!I.iss.length)l[0]="Chưa có khoản trả";return l};
-const crSum=()=>({RB:S.w.filter(w=>!w.cr).reduce((s,w)=>s+bal(w),0),CD:S.w.filter(w=>w.cr).reduce((s,w)=>s+bal(w),0)});
-function crHero(){if(!S.w.some(w=>w.cr))return`<small>Số dư</small><div class="big">${money2(S.w.reduce((s,w)=>s+bal(w),0))}</div>`;
-const{RB,CD}=crSum();return`<small>Tiền thật</small><div class="big">${money2(RB)}</div><div class="row"><div><span>Nợ trả sau</span><b>${money2(CD)}</b></div><div><span>Còn lại</span><b>${money2(RB+CD)}</b></div></div>`}
-const wsub=()=>{if(!S.w.some(w=>w.cr))return S.w.length+" ví";const{RB,CD}=crSum();return"Tiền thật "+money2(RB)+" · Nợ trả sau "+money2(CD)};
+const realTot=()=>S.w.filter(w=>!w.cr).reduce((s,w)=>s+bal(w),0);
+const CLK='<svg class="clk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const crM=()=>{const v=S.tx.filter(t=>t.type==="out"&&t.date.startsWith(S.ym)&&isCr(t.w)).reduce((s,t)=>s+t.amount,0);return v?`<div class="hsub" title="Đã dùng trả sau (nằm trong Đã chi)">${CLK}${money(v)}</div>`:""};
 const cycPrev=(cs,cd)=>{cs=+cs;cd=+cd;if(!(cs>=1&&cs<=31&&cd>=1&&cd<=31))return"Nhập ngày bắt đầu kỳ và ngày hạn trả (1–31).";const w={cs,cd},[y,m]=cycM(w,TODAY),st=cdt(y,m+1,cs);return"Kỳ hiện tại: "+fmd(cdt(y,m,cs))+" – "+fmd(cEnd(st))+" · chốt "+fmd(st)+" · hạn trả "+fmd(dueOf(w,st))};
 const insTxt=()=>{const w=S.w.find(x=>x.id===D.w),a=calc(D.amt);if(!w||!a)return"Chọn số kỳ để chia tiền trả sau.";const L=plan(w,D.date,a,D.ins||1);return"Trả sau: "+L.slice(0,3).map(x=>money(x.amt)+" (hạn "+fmd(x.due)+")").join(" · ")+(L.length>3?" · …":"")};
 const srcW=cw=>{for(let i=S.tx.length-1;i>=0;i--){const x=S.w.find(y=>y.id===S.tx[i].w);if(x&&!x.cr)return x.id}return(S.w.find(x=>!x.cr)||S.w.find(x=>x.id!==cw.id)||cw).id};
@@ -112,7 +111,7 @@ const nav=`<div class="mon"><button data-m="-1" aria-label="Tháng trước">‹
 const SM=stE().filter(t=>t.date.startsWith(S.ym)),inc=sumOf(SM,"in"),exp=sumOf(SM,"out");
 const LD=L.concat(devs()).sort(cmp);
 if(S.v==="home"){
-h+=`<div class="hero">${crHero()}<div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div><span>Đã chi</span><b>−${money(exp)}</b></div></div></div>`+nav;
+h+=`<div class="hero"><small>Số dư</small><div class="big">${money2(realTot())}</div><div class="row"><div><span>Đã thu</span><b>+${money(inc)}</b></div><div><span>Đã chi</span><b>−${money(exp)}</b></div></div>${crM()}</div>`+nav;
 h+=LD.length?groups(LD):`<div class="empty">Chưa có giao dịch trong tháng này.<br>Nhấn + để thêm khoản đầu tiên 🌱</div>`}
 else if(S.v==="wal"){
 h+=walHTML()}
@@ -258,6 +257,7 @@ else if(b.dataset.gv)showV({k:"tx",id:b.dataset.gv});
 else if(b.dataset.split){sync();D.split=!D.split;sheet()}
 else if(b.dataset.full){sync();const d=S.d.find(x=>x.id===D.did);if(d){D.amt=String(rem(d));sheet()}}
 else if(b.dataset.id)showV({k:"tx",id:b.dataset.id});
+else if(b.id==="addcw"){D={id:"",name:"",init:0,cr:1,cs:1,cd:10};wsheet();show()}
 else if(b.dataset.wid||b.id==="addw"){const w=S.w.find(x=>x.id===b.dataset.wid)||{id:"",name:"",init:0};if(w.cr){wdet(w.id);show();return}D={...w};wsheet();show()}
 else if(b.dataset.wcr){wsync();D.cr=!D.cr;if(D.cr){D.cs=D.cs||1;D.cd=D.cd||10}wsheet()}
 else if(b.dataset.wedit){const w=S.w.find(x=>x.id===b.dataset.wedit);if(w){D={...w,vb:{k:"w",id:w.id}};wsheet();show()}}
@@ -335,9 +335,11 @@ const svg=`<svg viewBox="0 0 320 180" role="img" aria-label="Biểu đồ xu hư
 return `<div class="card bc lc"><div style="position:relative">${svg}<div class="hits">${b.map(x=>`<button data-dc="d:${x.k}" aria-label="${x.t}: ${money(x.v)}"></button>`).join("")}</div></div></div>
 <div class="note"><div class="cl">${u[0].toUpperCase()+u.slice(1)} ${ty==="out"?"chi":"thu"} nhiều nhất: <b>${mx.t}</b> · ${money(mx.v)}</div></div>`}
 const WP=["#5BA9E8","#3FB68B","#B388EB","#F29A4A","#3FD0BC","#E0A32E"];
-function walHTML(){const mo=TODAY.slice(0,7),tot=S.w.reduce((s,w)=>s+bal(w),0);
-return `<div class="whero"><small>Tổng số dư</small><div class="big">${money2(tot)}</div><small>${wsub()}</small></div><div class="wg">${S.w.map((w,i)=>{const c=w.cr?"#EF5B6B":WP[i%WP.length],L=stE().filter(t=>t.w===w.id&&t.date.startsWith(mo)),a=sumOf(L,"in"),o=sumOf(L,"out");
-return `<button class="wc" data-wid="${w.id}" style="background:linear-gradient(135deg,${c},${c}b3)"><span class="wi">${ico("wallet",22)}</span><span class="wn">${esc(w.name)}</span><b class="wb">${w.cr?crBal(w):money2(bal(w))}</b><span class="wm">${w.cr?crTxt(w).map(esc).join("<br>"):`Tháng này: +${short(a)} · −${short(o)}`}</span></button>`}).join("")}<button class="wc add" id="addw">+ Thêm ví</button></div>${bkHTML()}`}
+function walHTML(){const mo=TODAY.slice(0,7),R=S.w.filter(w=>!w.cr),C=S.w.filter(w=>w.cr);
+const card=(w,i)=>{const c=w.cr?"#EF5B6B":WP[i%WP.length],L=stE().filter(t=>t.w===w.id&&t.date.startsWith(mo)),a=sumOf(L,"in"),o=sumOf(L,"out");
+return `<button class="wc" data-wid="${w.id}" style="background:linear-gradient(135deg,${c},${c}b3)"><span class="wi">${ico("wallet",22)}</span><span class="wn">${esc(w.name)}</span><b class="wb">${w.cr?crBal(w):money2(bal(w))}</b><span class="wm">${w.cr?crTxt(w).map(esc).join("<br>"):`Tháng này: +${short(a)} · −${short(o)}`}</span></button>`};
+const cs=C.length?`<div class="wsec"><h2>Ví trả sau</h2><b>${money2(C.reduce((s,w)=>s+bal(w),0))}</b></div><div class="wg" style="margin-top:0">${C.map(card).join("")}<button class="wc add" id="addcw">+ Thêm ví trả sau</button></div>`:"";
+return `<div class="whero"><small>Tổng số dư</small><div class="big">${money2(realTot())}</div><small>${R.length} ví</small></div><div class="wg">${R.map(card).join("")}<button class="wc add" id="addw">+ Thêm ví</button></div>${cs}${bkHTML()}`}
 function statsHTML(){const p=S.sp,a=S.sa,r=rng(a,p),pa=shiftA(a,p,-1),pr=rng(pa,p),now=TODAY>=r[0]&&TODAY<=r[1];
 const cu=now?PN[p][0]:plabel(a,p).toLowerCase(),ex=sumT("out",r),inc=sumT("in",r),pex=sumT("out",pr),pin=sumT("in",pr);
 const ty=S.st,v=ty==="out"?ex:inc,ss=S.ss,PO=[["w","Tuần"],["m","Tháng"],["y","Năm"]];
