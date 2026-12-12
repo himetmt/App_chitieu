@@ -14,6 +14,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--in);outline-off
 .hero,.shero,.whero{background:linear-gradient(160deg,#F46FAB,#EA4A89);color:#fff;border-radius:26px}
 .hero{padding:16px 20px 14px}
 .hero small{opacity:.85;font-size:14px}
+.hero .htop{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.hero .mon{margin:-6px -8px -6px 0}
+.hero .mon b{font-size:14px;font-weight:400;opacity:.85;min-width:64px;text-align:center}
+.hero .mon button{width:34px;height:34px}
 .hero .big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
 .hero .row{display:flex;align-items:flex-start;justify-content:space-between;font-size:13px;border-top:1px solid rgba(255,255,255,.28);padding-top:10px}
 .hero .row span{opacity:.85}
@@ -88,9 +92,14 @@ nav .tab i{display:block;font-style:normal;font-size:20px;line-height:0;margin-b
 .disp .amt{margin:0;font-size:30px;line-height:1.15;display:flex;align-items:baseline;justify-content:center;max-width:100%}
 .disp .amt.s{font-size:22px}
 .amt small{font-size:.55em;font-weight:700;opacity:.65;margin-left:3px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.chips{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin:8px 0 10px}
 .chip{position:relative;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;font-weight:600;max-width:100%}
 .chip .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips .chip{flex:none;gap:4px;padding:6px 8px;font-size:13px}
+.chips .chip .ico{flex:none;width:14px;height:14px}
+.chips .chip .t+.ico{width:10px;height:10px}
+.chips .chip[data-pk]{flex:0 1 auto;min-width:0}
+.chips .chip[data-pk="w"],.chips .chip[data-pk="w2"]{flex-shrink:3}
 .chip select,.chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;background:none}
 .chip:focus-within{outline:2px solid var(--acc)}
 .dt{display:flex;gap:10px}
@@ -128,6 +137,7 @@ nav .tab i{display:block;font-style:normal;font-size:20px;line-height:0;margin-b
 .vh2{font-weight:700;margin:16px 2px 0}
 .chip.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}
 .spl{font-size:13px;color:var(--mute);margin:-2px 2px 8px}
+.spl.one{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg+.mon,.mon+.seg{margin-top:12px}
 .cl{font-size:14px;padding:3px 0}
 .dnc{padding:16px;display:grid;place-items:center;margin:12px 0}
@@ -159,7 +169,7 @@ nav .tab i{display:block;font-style:normal;font-size:20px;line-height:0;margin-b
 .lg .la{min-width:100px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
 .shero{padding:14px 16px;margin-top:6px}
 .shero .sbar{margin:0 0 12px}
-.shero .mon button,.shero .mon b{color:#fff}
+.shero .mon button,.shero .mon b,.hero .mon button,.hero .mon b{color:#fff}
 .shero .chip{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
 .shero .chip .ico{color:#fff}
 .shero .chip:focus-within{outline-color:#fff}
