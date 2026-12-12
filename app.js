@@ -368,7 +368,7 @@ const nf=n=>new Intl.NumberFormat("vi-VN").format(n);
 function budHTML(a,p,r){const bm=p==="m"||!(TODAY>=r[0]&&TODAY<=r[1])?a.slice(0,7):TODAY.slice(0,7),[y,m]=bm.split("-"),by={};
 stE().forEach(t=>{if(t.type==="out"&&t.date.startsWith(bm))by[t.cat]=(by[t.cat]||0)+t.amount});
 const L=S.c.out.filter(c=>S.b[c[0]]>0),hint=p==="m"?"":`<p class="bnote">Ngân sách tính theo tháng, đang xem tháng ${+m}/${y}.</p>`;
-const rows=L.map(c=>{const lim=S.b[c[0]],sp=by[c[0]]||0,pc=sp/lim,st=pc>=1?"over":pc>=.8?"warn":"ok",left=lim-sp;
+const rows=L.map(c=>{const lim=S.b[c[0]],sp=by[c[0]]||0,pc=sp/lim,st=pc>=1?"over":pc>=.8?"warn":pc>=.5?"ok":"low",left=lim-sp;
 const msg=st==="over"?"Vượt "+money(-left):st==="warn"?"Gần hết · còn "+money(left):"Còn "+money(left);
 return `<button class="bd ${st}" data-bud="${c[0]}"><div class="bt"><span class="bn">${ico(c[1],24)}<span>${esc(c[2])}</span></span><span class="ba"><b>${nf(sp)}</b> / ${money(lim)}</span></div><div class="bbar"><i style="width:${Math.min(100,pc*100).toFixed(1)}%"></i></div><div class="bm">${msg}</div></button>`}).join("");
 return hint+(L.length?`<div class="bl">${rows}</div>`:`<div class="empty">Chưa đặt ngân sách nào.<br>Thêm ngân sách để theo dõi từng danh mục.</div>`)+`<button class="badd" id="addb">+ Thêm ngân sách</button>`}
