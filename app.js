@@ -75,7 +75,7 @@ const cycM=(w,date)=>{const[y,m,d]=date.split("-").map(Number);return d>=Math.mi
 const dueOf=(w,st)=>{const[y,m]=st.split("-").map(Number),c=cdt(y,m-1,w.cd||1);return c>=st?c:cdt(y,m,w.cd||1)};
 const cEnd=st=>{const[y,m,d]=st.split("-").map(Number);return iso(new Date(y,m-1,d-1))};
 const cBeg=(w,st)=>{const[y,m]=st.split("-").map(Number);return cdt(y,m-2,w.cs||1)};
-const plan=(w,date,a,n)=>{const[y,m]=cycM(w,date),b=Math.floor(a/n),o=[];for(let i=0;i<n;i++){const st=cdt(y,m+i+1,w.cs||1);o.push({st,due:dueOf(w,st),amt:i===n-1?a-b*(n-1):b})}return o};
+const plan=(w,date,a,n)=>{const[y,m]=cycM(w,date),b=Math.floor(a/n),o=[];for(let i=0;i<n;i++){const st=cdt(y,m+i+1,w.cs||1);o.push({st,due:dueOf(w,st),amt:b+(i<a%n?1:0)})}return o};
 const wpaid=w=>S.tx.reduce((s,t)=>t.type==="in"&&t.w===w.id?s+t.amount:t.type==="tf"?(t.w2===w.id?s+t.amount:t.w===w.id?s-t.amount:s):s,0);
 function crInfo(w){const g={};S.tx.forEach(t=>{if(t.w===w.id&&t.type==="out")plan(w,t.date,t.amount,Math.max(1,t.ins|0)).forEach(p=>{const r=g[p.st]||(g[p.st]={st:p.st,due:p.due,amt:0});r.amt+=p.amt})});
 let left=Math.max(0,wpaid(w));const rows=Object.keys(g).sort().map(k=>{const r=g[k],p=Math.min(left,r.amt);left-=p;return{...r,rem:r.amt-p,paid:p}});
